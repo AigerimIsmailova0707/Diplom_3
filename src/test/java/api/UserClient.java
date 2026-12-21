@@ -1,0 +1,43 @@
+package api;
+
+import config.Urls;
+import io.qameta.allure.Step;
+import io.restassured.response.Response;
+
+import java.util.Map;
+
+import static io.restassured.RestAssured.given;
+
+public class UserClient {
+
+    @Step("API: создать пользователя")
+    public String create(User user) {
+        Response response = given()
+                .baseUri(Urls.BASE_URL)
+                .contentType("application/json")
+                .body(user)
+                .post("/api/auth/register");
+        return response.path("accessToken");
+    }
+
+    @Step("API: получить токен пользователя")
+    public String login(User user) {
+        Response response = given()
+                .baseUri(Urls.BASE_URL)
+                .contentType("application/json")
+                .body(Map.of("email", user.getEmail(), "password", user.getPassword()))
+                .post("/api/auth/login");
+        return response.path("accessToken");
+    }
+
+    @Step("API: удалить пользователя")
+    public void delete(String accessToken) {
+        if (accessToken == null) {
+            return;
+        }
+        given()
+                .baseUri(Urls.BASE_URL)
+                .header("Authorization", accessToken)
+                .delete("/api/auth/user");
+    }
+}
