@@ -4,8 +4,6 @@ import config.Urls;
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
 
-import java.util.Map;
-
 import static io.restassured.RestAssured.given;
 
 public class UserClient {
@@ -22,10 +20,11 @@ public class UserClient {
 
     @Step("API: получить токен пользователя")
     public String login(User user) {
+        LoginRequest loginRequest = new LoginRequest(user.getEmail(), user.getPassword());
         Response response = given()
                 .baseUri(Urls.BASE_URL)
                 .contentType("application/json")
-                .body(Map.of("email", user.getEmail(), "password", user.getPassword()))
+                .body(loginRequest)
                 .post("/api/auth/login");
         return response.path("accessToken");
     }
